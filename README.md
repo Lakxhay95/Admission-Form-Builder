@@ -8,7 +8,7 @@ A lightweight, self-contained **Admission Enquiry Form Builder** where administr
   - Create, edit, activate/disable, reorder, and delete forms stored in MySQL (`forms` and `form_fields`).
   - Supported field types: `text`, `email`, `phone`, `dropdown` (with configurable options), and `file` upload.
 - **Public Enquiry Page** ([public/index.php](public/index.php))
-  - Dynamically renders active forms from MySQL.
+  - Dynamically renders active forms from MySQL, with a form switcher when multiple forms are active.
   - Strict server-side validation in PHP ([includes/form_service.php](includes/form_service.php)): required checks, email validation (`FILTER_VALIDATE_EMAIL`), phone digit-length validation, dropdown option whitelist validation, and file upload MIME (`finfo`), extension, and size validation.
 - **Security**
   - PDO prepared statements with `PDO::ATTR_EMULATE_PREPARES => false` across every query ([includes/db.php](includes/db.php)).
@@ -21,6 +21,23 @@ A lightweight, self-contained **Admission Enquiry Form Builder** where administr
   - Authenticated JSON endpoint [public/api/leads_summary.php](public/api/leads_summary.php) returning daily lead counts per course.
   - Python CLI [scripts/daily_summary.py](scripts/daily_summary.py) (standard library only) that reads a CSV export or calls the REST endpoint, prints lead counts per course, and emails the daily summary via SMTP.
 
+## Screenshots
+
+### 1. Public Admission Enquiry Form
+![Public Enquiry Form](docs/screenshots/01-public-form.png)
+
+### 2. Admin Forms Dashboard & Today's Lead Counts
+![Admin Dashboard](docs/screenshots/02-admin-dashboard.png)
+
+### 3. Dynamic Form Builder
+![Dynamic Form Builder](docs/screenshots/03-form-builder.png)
+
+### 4. Submissions Search & CSV Export
+![Submissions Search and CSV Export](docs/screenshots/04-submissions-search.png)
+
+### 5. Python Daily Leads Summary CLI
+![Python Daily Summary CLI](docs/screenshots/05-daily-summary-cli.png)
+
 ## Project Structure
 
 ```text
@@ -28,9 +45,11 @@ A lightweight, self-contained **Admission Enquiry Form Builder** where administr
 │   └── create_admin.php            # CLI helper to create admin users
 ├── config/
 │   └── config.php                  # DB, upload, and API configuration
+├── docs/
+│   └── screenshots/                # README screenshots
 ├── includes/
 │   ├── auth.php                    # Admin authentication helpers
-│   ├── db.php                      # PDO connection helper
+│   ├── db.php                      # PDO connection and .env loader
 │   ├── form_service.php            # Form CRUD, validation, search, summary queries
 │   ├── layout.php                  # Shared HTML header/footer
 │   └── security.php                # Sessions, CSRF, escaping, CSV safety
@@ -57,9 +76,22 @@ A lightweight, self-contained **Admission Enquiry Form Builder** where administr
     └── test_daily_summary.py       # Unit tests for daily_summary.py
 ```
 
-## Setup & Running Locally
+## Setup Guide
 
-### 1. Import the MySQL Schema
+### Prerequisites
+
+- **PHP 8.1+** with `pdo_mysql`, `fileinfo`, and `mbstring` extensions
+- **MySQL 8.0+** (or MariaDB 10.4+)
+- **Python 3.10+** (uses Python standard library only; no `pip install` needed)
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/Lakxhay90/Admission-Form-Builder.git
+cd Admission-Form-Builder
+```
+
+### Step 2: Import the MySQL Schema
 
 ```bash
 mysql -u root -p < sql/schema.sql
@@ -67,9 +99,9 @@ mysql -u root -p < sql/schema.sql
 
 This creates the `admission_enquiry` database, tables, and a starter `"Undergraduate & Postgraduate Admission Enquiry 2026"` form.
 
-### 2. Configure Database & API Key
+### Step 3: Configure Database & API Key
 
-Copy `.env.example` to `.env` and set your MySQL password (or override via environment variables or `config/config.local.php`):
+Copy `.env.example` to `.env` and set your MySQL credentials (you can also override via environment variables or `config/config.local.php`):
 
 ```bash
 cp .env.example .env
@@ -86,7 +118,7 @@ DB_PASS=your_mysql_password
 ENQUIRY_API_KEY=your-secret-api-key
 ```
 
-### 3. Start the PHP Development Server
+### Step 4: Start the PHP Development Server
 
 Serve from `public/` so `config/` and `storage/` remain outside the web root:
 
@@ -94,12 +126,16 @@ Serve from `public/` so `config/` and `storage/` remain outside the web root:
 php -S 127.0.0.1:8080 -t public
 ```
 
-- Public Enquiry Form: `http://127.0.0.1:8080/`
-- Admin Panel: `http://127.0.0.1:8080/admin/login.php` (on first run, redirects to `/admin/setup.php` to create your admin username & password, or run `php bin/create_admin.php admin MySecurePass1`)
+### Step 5: Create Admin Account & Test Forms
 
-### 4. Run the Python Daily Summary Script
+1. Open `http://127.0.0.1:8080/admin/login.php` — on first run, you are redirected to `/admin/setup.php` to create your admin username and password (or run `php bin/create_admin.php admin MySecurePass1`).
+2. Create or edit enquiry forms at `http://127.0.0.1:8080/admin/form_edit.php`.
+3. Open `http://127.0.0.1:8080/` to submit test enquiries as a student.
+4. Search submissions and click **Export CSV** at `http://127.0.0.1:8080/admin/submissions.php`.
 
-**Mode A — Read an exported CSV (with email dry-run or SMTP send):**
+### Step 6: Run the Python Daily Summary Script
+
+**Mode A — Read an exported CSV (dry-run email preview or SMTP send):**
 
 ```bash
 python3 scripts/daily_summary.py --csv scripts/sample_submissions.csv --date 2026-12-01 --dry-run --to admissions-head@example.edu
@@ -125,7 +161,7 @@ python3 scripts/daily_summary.py \
 ```bash
 python3 scripts/daily_summary.py \
   --api-url http://127.0.0.1:8080/api/leads_summary.php \
-  --api-key dev-enquiry-api-key-change-me \
+  --api-key your-secret-api-key \
   --date 2026-12-01
 ```
 
