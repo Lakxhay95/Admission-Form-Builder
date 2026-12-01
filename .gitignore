@@ -1,0 +1,8 @@
+.env
+config/config.local.php
+storage/uploads/*
+!storage/uploads/.htaccess
+!storage/uploads/index.php
+__pycache__/
+*.pyc
+.DS_Store
