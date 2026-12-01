@@ -1,0 +1,6 @@
+submission_id,submitted_at,form_title,course,full_name,email,phone,marksheet
+1,2026-12-01 09:15:22,Undergraduate & Postgraduate Admission Enquiry 2026,B.Tech Computer Science,Aarav Sharma,aarav@example.com,+91 98765 43210,marksheet_aarav.pdf
+2,2026-12-01 10:02:11,Undergraduate & Postgraduate Admission Enquiry 2026,MBA,Priya Nair,priya@example.com,+91 98111 22334,
+3,2026-12-01 11:45:09,Undergraduate & Postgraduate Admission Enquiry 2026,B.Tech Computer Science,Rohan Verma,rohan@example.com,+91 99220 11223,transcript.pdf
+4,2026-12-01 14:20:00,Undergraduate & Postgraduate Admission Enquiry 2026,BBA,Sneha Patel,sneha@example.com,+91 97123 45678,
+5,2026-11-30 16:05:44,Undergraduate & Postgraduate Admission Enquiry 2026,MCA,Vikram Rao,vikram@example.com,+91 96543 21098,
