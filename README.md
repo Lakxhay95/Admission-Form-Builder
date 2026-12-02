@@ -87,7 +87,7 @@ A lightweight, self-contained **Admission Enquiry Form Builder** where administr
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/Lakxhay90/Admission-Form-Builder.git
+git clone https://github.com/Lakxhay95/Admission-Form-Builder.git
 cd Admission-Form-Builder
 ```
 
